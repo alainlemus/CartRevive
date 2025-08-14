@@ -6,6 +6,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import Subscribe from "@/pages/subscribe";
+import ShopifySetup from "@/pages/shopify-setup";
+import Campaigns from "@/pages/campaigns";
 import Login from "@/pages/login";
 import { useAuth } from "@/lib/auth";
 
@@ -29,6 +31,8 @@ function Router() {
     <Switch>
       <Route path="/" component={Dashboard} />
       <Route path="/subscribe" component={Subscribe} />
+      <Route path="/shopify-setup" component={ShopifySetup} />
+      <Route path="/campaigns" component={Campaigns} />
       <Route component={NotFound} />
     </Switch>
   );

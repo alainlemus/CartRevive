@@ -6,7 +6,9 @@ import {
   Mail, 
   TrendingUp, 
   Settings,
-  Crown
+  Crown,
+  Store,
+  Megaphone
 } from "lucide-react";
 
 export function Sidebar() {
@@ -20,21 +22,33 @@ export function Sidebar() {
               <span>Dashboard</span>
             </a>
           </Link>
+          <Link href="/shopify-setup">
+            <a className="flex items-center space-x-3 px-4 py-3 text-medium hover:text-dark hover:bg-gray-50 rounded-lg transition-colors">
+              <Store size={20} />
+              <span>Configurar Shopify</span>
+            </a>
+          </Link>
+          <Link href="/campaigns">
+            <a className="flex items-center space-x-3 px-4 py-3 text-medium hover:text-dark hover:bg-gray-50 rounded-lg transition-colors">
+              <Megaphone size={20} />
+              <span>Campañas</span>
+            </a>
+          </Link>
           <a href="#" className="flex items-center space-x-3 px-4 py-3 text-medium hover:text-dark hover:bg-gray-50 rounded-lg transition-colors">
             <ShoppingCart size={20} />
-            <span>Abandoned Carts</span>
+            <span>Carritos Abandonados</span>
           </a>
           <a href="#" className="flex items-center space-x-3 px-4 py-3 text-medium hover:text-dark hover:bg-gray-50 rounded-lg transition-colors">
             <Mail size={20} />
-            <span>Recovery Emails</span>
+            <span>Emails de Recuperación</span>
           </a>
           <a href="#" className="flex items-center space-x-3 px-4 py-3 text-medium hover:text-dark hover:bg-gray-50 rounded-lg transition-colors">
             <TrendingUp size={20} />
-            <span>Analytics</span>
+            <span>Analíticas</span>
           </a>
           <a href="#" className="flex items-center space-x-3 px-4 py-3 text-medium hover:text-dark hover:bg-gray-50 rounded-lg transition-colors">
             <Settings size={20} />
-            <span>Settings</span>
+            <span>Configuración</span>
           </a>
         </nav>
       </div>

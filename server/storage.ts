@@ -1,4 +1,4 @@
-import { users, shopifyStores, abandonedCarts, recoveryEmails, type User, type InsertUser, type ShopifyStore, type InsertShopifyStore, type AbandonedCart, type InsertAbandonedCart, type RecoveryEmail, type InsertRecoveryEmail } from "@shared/schema";
+import { users, shopifyStores, abandonedCarts, recoveryEmails, campaigns, discountCodes, type User, type InsertUser, type ShopifyStore, type InsertShopifyStore, type AbandonedCart, type InsertAbandonedCart, type RecoveryEmail, type InsertRecoveryEmail, type Campaign, type InsertCampaign, type DiscountCode, type InsertDiscountCode } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count, sum, and, gte, sql } from "drizzle-orm";
 
@@ -31,6 +31,20 @@ export interface IStorage {
   createRecoveryEmail(email: InsertRecoveryEmail): Promise<RecoveryEmail>;
   markEmailOpened(emailId: string): Promise<RecoveryEmail>;
   markEmailClicked(emailId: string): Promise<RecoveryEmail>;
+
+  // Campaign operations
+  createCampaign(campaign: InsertCampaign): Promise<Campaign>;
+  getCampaignsByStoreId(storeId: string): Promise<Campaign[]>;
+  updateCampaign(campaignId: string, updates: Partial<Campaign>): Promise<Campaign>;
+  deleteCampaign(campaignId: string): Promise<void>;
+
+  // Discount code operations
+  createDiscountCode(code: InsertDiscountCode): Promise<DiscountCode>;
+  getDiscountCodesByCartId(cartId: string): Promise<DiscountCode[]>;
+  markDiscountCodeAsUsed(codeId: string): Promise<void>;
+
+  // Additional store operations
+  getAllStores(): Promise<ShopifyStore[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -195,6 +209,73 @@ export class DatabaseStorage implements IStorage {
       .where(eq(recoveryEmails.id, emailId))
       .returning();
     return email;
+  }
+
+  // Campaign operations
+  async createCampaign(campaign: InsertCampaign): Promise<Campaign> {
+    const [newCampaign] = await db
+      .insert(campaigns)
+      .values(campaign)
+      .returning();
+    return newCampaign;
+  }
+
+  async getCampaignsByStoreId(storeId: string): Promise<Campaign[]> {
+    return await db
+      .select()
+      .from(campaigns)
+      .where(eq(campaigns.storeId, storeId))
+      .orderBy(desc(campaigns.createdAt));
+  }
+
+  async updateCampaign(campaignId: string, updates: Partial<Campaign>): Promise<Campaign> {
+    const [campaign] = await db
+      .update(campaigns)
+      .set(updates)
+      .where(eq(campaigns.id, campaignId))
+      .returning();
+    return campaign;
+  }
+
+  async deleteCampaign(campaignId: string): Promise<void> {
+    await db
+      .delete(campaigns)
+      .where(eq(campaigns.id, campaignId));
+  }
+
+  // Discount code operations
+  async createDiscountCode(code: InsertDiscountCode): Promise<DiscountCode> {
+    const [newCode] = await db
+      .insert(discountCodes)
+      .values(code)
+      .returning();
+    return newCode;
+  }
+
+  async getDiscountCodesByCartId(cartId: string): Promise<DiscountCode[]> {
+    return await db
+      .select()
+      .from(discountCodes)
+      .where(eq(discountCodes.cartId, cartId))
+      .orderBy(desc(discountCodes.createdAt));
+  }
+
+  async markDiscountCodeAsUsed(codeId: string): Promise<void> {
+    await db
+      .update(discountCodes)
+      .set({ 
+        isUsed: true,
+        usedAt: sql`now()`
+      })
+      .where(eq(discountCodes.id, codeId));
+  }
+
+  // Additional store operations
+  async getAllStores(): Promise<ShopifyStore[]> {
+    return await db
+      .select()
+      .from(shopifyStores)
+      .orderBy(desc(shopifyStores.createdAt));
   }
 }
 
